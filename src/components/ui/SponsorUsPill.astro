@@ -1,0 +1,27 @@
+---
+/**
+ * SPONSOR US — DEMO's big pill (Figma "Frame 180" 7074:3752, 296.2×57.2 du; same style as BUILD's big APPLY pill).
+ * Used at the end of DEMO and under the homepage's sponsor wall (2026-11-29).
+ * TODO(designer): where should SPONSOR US link? Falls back to the contact address for now.
+ */
+import { pos } from '../../lib/units';
+interface Props { x: number; y: number }
+const { x, y } = Astro.props;
+---
+
+<a href="mailto:troylabs@usc.edu" class="abs pill flex items-center justify-center no-underline text-ink" style={pos(x, y, 296.2, 57.2)}>
+  <span class="t-sponsor whitespace-nowrap">SPONSOR US</span>
+</a>
+
+<style>
+  /* 7074:3754: 34.29px/39.4, ls 2.74 */
+  .t-sponsor { font-size: calc(34.2857 * var(--u)); line-height: calc(39.4 * var(--u)); letter-spacing: calc(2.74 * var(--u)); }
+  /* 7074:3752: 0.514 white inside stroke, inner shadow 23.3 white@40%, drop shadow 57.1 white@30% (same as BUILD's APPLY pill) */
+  .pill {
+    border-radius: 9999px;
+    box-shadow:
+      inset 0 0 0 calc(0.514 * var(--u)) #fff,
+      inset 0 0 calc(23.3 * var(--u)) rgb(255 255 255 / 0.4),
+      0 0 calc(57.1 * var(--u)) rgb(255 255 255 / 0.3);
+  }
+</style>

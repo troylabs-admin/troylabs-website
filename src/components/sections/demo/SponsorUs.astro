@@ -1,0 +1,46 @@
+---
+/**
+ * DEMO › ending: the dark dome + "SPONSOR US" (Figma: dome "Ellipse 286" 7074:3760 930×930, blue inner-shadow rim
+ * light, rendered @2x · pill "Frame 180" 7074:3752). The dome runs under the Footer, which follows in the DOM and
+ * therefore paints on top, matching Figma layer order.
+ * DEVIATION (Charlotte and Bryan, 2026-11-29): the PAST SPONSORS & PARTNERS wall that stood above the dome moved to
+ * the homepage as SPONSORS & PARTNERS (sections/home/Sponsors.astro), with every TroyLabs sponsor in one place.
+ * DEMO keeps its ending and the SPONSOR US pill; the dome now sits GAP du under the investors section.
+ * Before that: the ~360 du hole between the last sponsor row and the dome was pulled up 150 du (Bryan, 2026-08-24).
+ */
+import { Image } from 'astro:assets';
+import { pos } from '../../../lib/units';
+import SponsorUsPill from '../../ui/SponsorUsPill.astro';
+import dome from '../../../assets/figma/demo-planet-footer.png';
+
+const GAP = 60;                 // investors → dome top
+const DOME_VISIBLE = 682;       // how much of the 930 du disc shows: down to the bottom of the page (it runs under the footer)
+const FOOTER = 256;
+const H = GAP + DOME_VISIBLE - FOOTER;   // the section ends where the footer starts
+---
+
+<section class="section" style={`--h:${H}`} data-figma="DemoSponsorUs" aria-label="Sponsor DEMO">
+  <!-- clip the disc at the page bottom so it doesn't extend the document's scroll height -->
+  <div class="abs pointer-events-none overflow-hidden" style={pos(56, GAP, 930, DOME_VISIBLE)} aria-hidden="true">
+    <Image src={dome} alt="" width={1860} height={1860} class="abs" style={pos(0, 0, 930, 930)} />
+  </div>
+  <SponsorUsPill x={367} y={GAP + 113} />   {/* 113 du below the dome's top, as before */}
+</section>
+
+<!-- mobile: dome + pill -->
+<div class="m m-dsp" data-m="DemoSponsorUs">
+  <div class="m-dome">
+    <div class="m-art" data-aw={930} data-ah={400}>
+      <Image src={dome} alt="" width={1860} height={1860} style="position:absolute;left:0;top:0;width:100%;height:auto" />
+    </div>
+    <a href="mailto:troylabs@usc.edu" class="m-pill t-title text-ink">SPONSOR US</a>
+  </div>
+</div>
+
+<style>
+  @media (max-width: 767px) {
+    .m-dsp { padding-top: 10px; }
+    .m-dome { position: relative; overflow: hidden; }
+    .m-dome .m-pill { position: absolute; left: 50%; top: 54%; transform: translateX(-50%); }
+  }
+</style>

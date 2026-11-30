@@ -3,18 +3,19 @@
  * Home › the page-long flight (motion layer only; nothing at rest).
  * The rocket from the TROYLABS wordmark lifts out of the logo as you scroll, flies the whole page —
  * arcing right of the mission text, threading between the orange and yellow planets, passing right of the
- * blue planet's ring, down the right margin past the catalyst, along the left margin past the divisions and
- * the globe, and finally curves in to DOCK on the footer's rocket mark (fading out on top of it).
+ * blue planet's ring, down the right margin past the catalyst, along the left margin past the divisions, the
+ * globe, the sponsors and the board, and finally curves in to DOCK on the footer's rocket mark (fading out on top of it).
  * The flyer IS the wordmark rocket (exported vector): on lift-off the wordmark's rocket fades and this one
  * appears in its exact place; at the end it sets down nose-up covering the footer's rocket mark and stays.
  * Scroll-linked to the document (animation-timeline: scroll()); coordinates are du in the .flight px box.
  */
 import { pos } from '../../../lib/units';
+import { SPONSOR_TOP, SPONSOR_SECTION_H } from '../../../lib/sponsorLayout';
 import rocket from '../../../assets/figma/wordmark-rocket-flat.svg?raw'; // filters stripped: shadow filters re-rasterize every frame while scaling
 
 /* container spans the artboard below the nav: main-relative y = page y − 79 */
 const TOP = 79;
-const BOX = { x: 0, y: 0, w: 1001, h: 5610 };
+const BOX = { x: 0, y: 0, w: 1001, h: 5610 + SPONSOR_SECTION_H };   // + the sponsors section (2026-11-29)
 /* path in page du (y absolute, converted to box coords below) */
 const D = [
   'M 617 300',
@@ -26,11 +27,15 @@ const D = [
   'C 910 2430, 600 2380, 300 2480',   // cross leftwards above the divisions
   'C 60 2560, 40 2800, 40 3050',      // left margin, past the division cards
   'C 40 3300, 60 3500, 140 3650',     // past the globe's left
-  'C 240 3830, 60 4050, 60 4400',     // swing out and down the board's left margin
+  'C 240 3830, 60 3900, 60 4040',     // swing out, then onto the left margin (x 60) before the sponsors start at 4050
+  'L 60 4400',                        // straight down the margin past the sponsor wall (its left logos start at x ≈ 125) and into the board
   'C 60 4900, 90 5150, 300 5370',     // toward the footer
   'C 480 5510, 794.5 5630, 794.5 5524',  // shorter final hook: rises to set down nose-up on the footer mark
 ].join(' ');
-const toBox = (d: string) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${x} ${(parseFloat(y) - TOP).toFixed(1)}`);
+/* the path is authored for the page without the sponsors section (2026-11-29, between the globe and the board):
+   every point from its top down moves down by its height, so the tail still runs down the board's margin and docks */
+const shift = (y: number) => (y >= SPONSOR_TOP ? y + SPONSOR_SECTION_H : y);
+const toBox = (d: string) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${x} ${(shift(parseFloat(y)) - TOP).toFixed(1)}`);
 ---
 
 <div class="abs home-flight pointer-events-none" style={pos(BOX.x, BOX.y, BOX.w, BOX.h)} aria-hidden="true">

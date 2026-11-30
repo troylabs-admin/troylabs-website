@@ -1,0 +1,65 @@
+---
+/**
+ * Home › Sponsors & partners — between the members globe and the executive board (Charlotte and Bryan, 2026-11-29:
+ * "aggregate all TL sponsors into one area"; it used to be DEMO's PAST SPONSORS & PARTNERS wall).
+ * NOT in the Figma: geometry comes from src/lib/sponsorLayout.ts (three per row, the designer's relative logo sizes
+ * from DEMO's wall 7074:3693 scaled 0.75, SPONSOR US pill under it); the list is src/content/sponsors.ts.
+ * Section y SPONSOR_TOP (4050) – +SPONSOR_SECTION_H; the board, footer and the flight's tail move down by that much.
+ * The logos drift in zero-g (.zg, motion.css) like they did on DEMO.
+ */
+import { Image } from 'astro:assets';
+import { pos } from '../../../lib/units';
+import { SPONSORS, sponsorLayout, TITLE_Y } from '../../../lib/sponsorLayout';
+import SponsorUsPill from '../../ui/SponsorUsPill.astro';
+
+// logos: the designer's exports (src/assets/figma/demo-sp-*) and any added later (src/assets/sponsors/)
+const svgs = import.meta.glob<string>(['../../../assets/figma/demo-sp-*.svg', '../../../assets/sponsors/*.svg'], { query: '?raw', import: 'default', eager: true });
+const imgs = import.meta.glob<ImageMetadata>(['../../../assets/figma/demo-sp-*.{png,webp,jpg}', '../../../assets/sponsors/*.{png,webp,jpg}'], { import: 'default', eager: true });
+const find = <T,>(files: Record<string, T>, file: string) => Object.entries(files).find(([path]) => path.endsWith(`/${file}`))?.[1];
+
+// integer export viewBoxes vs fractional Figma boxes: stretch to the exact box instead of letterboxing
+const fit = (svg: string) => svg.replace('<svg ', '<svg preserveAspectRatio="none" ');
+
+const { items, pillX, pillY, height } = sponsorLayout();
+const logos = items.map((s) => {
+  const svg = s.file.endsWith('.svg') ? find(svgs, s.file) : undefined;
+  const img = svg ? undefined : find(imgs, s.file);
+  if (!svg && !img) throw new Error(`sponsors.ts: logo file "${s.file}" (${s.name}) not found in src/assets/figma or src/assets/sponsors`);
+  return { ...s, svg: svg && fit(svg), img };
+});
+const drift = (i: number) => `--zg-dur:${(5.5 + ((i * 7) % 5) * 0.7).toFixed(1)}s;--zg-delay:${(-i * 1.3).toFixed(1)}s`;
+---
+
+<section class="section" style={`--h:${height}`} data-figma="HomeSponsors" aria-labelledby="sponsors-title">
+  <h2 id="sponsors-title" class="abs m-0 t-title-tight font-normal text-center whitespace-nowrap" style={pos(0, TITLE_Y, 1001, 23)}>SPONSORS & PARTNERS</h2>
+  <ul class="m-0 p-0 list-none" aria-label="Sponsors and partners">
+    {logos.map((l, i) => (
+      <li class="abs logo zg" data-hover="scale" style={`${pos(l.x, l.y, l.w, l.h)};${drift(i)}`} aria-label={l.name} data-figma={l.figma}>
+        {l.svg ? <Fragment set:html={l.svg} /> : <Image src={l.img!} alt="" width={Math.round(l.w * 4)} class="w-full h-full object-contain" />}
+      </li>
+    ))}
+  </ul>
+  <SponsorUsPill x={pillX} y={pillY} />
+</section>
+
+<!-- mobile: the same wall, wrapped (DEMO's phone sizing, from the designer's boxes), then SPONSOR US -->
+<div class="m m-hsp m-pad m-stack" data-m="HomeSponsors">
+  <h2 class="m-0 t-title-tight m-center font-normal">SPONSORS & PARTNERS</h2>
+  <ul class="m-0 p-0 list-none m-sp-list">
+    {logos.map((l, i) => (
+      <li class="zg m-sp" style={`width:${SPONSORS[i].w * (SPONSORS[i].h > 70 ? 0.42 : 0.58)}px;${drift(i)}`} aria-label={l.name}>
+        {l.svg ? <Fragment set:html={l.svg} /> : <Image src={l.img!} alt="" width={Math.round(l.w * 4)} class="w-full h-auto" />}
+      </li>
+    ))}
+  </ul>
+  <a href="mailto:troylabs@usc.edu" class="m-pill t-title text-ink">SPONSOR US</a>
+</div>
+
+<style>
+  .logo :global(svg) { width: 100%; height: 100%; display: block; }
+  @media (max-width: 767px) {
+    .m-hsp { padding-block: 10px 30px; }
+    .m-sp-list { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 26px 34px; margin-top: 26px; margin-bottom: 30px; max-width: 340px; }
+    .m-sp :global(svg) { width: 100%; height: auto; display: block; }
+  }
+</style>
